@@ -1,0 +1,19 @@
+.checkout-card {
+  max-width: 420px;
+  padding: 20px;
+  margin-left: 16px;
+  border-left: 4px solid #5576cc;
+  text-align: left;
+  background: #ffffff;
+}
+
+.checkout-cta {
+  display: inline-block;
+  width: 110px;
+  padding-left: 12px;
+  padding-right: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}

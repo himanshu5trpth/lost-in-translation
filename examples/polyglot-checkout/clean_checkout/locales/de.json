@@ -1,0 +1,14 @@
+{
+  "checkout": {
+    "title": "Bestellübersicht",
+    "greeting": "Willkommen zurück, {{name}}! Summe: {{total}}.",
+    "postal_label": "Postleitzahl",
+    "cart_title": "Ihr Warenkorb",
+    "cta": "Jetzt kaufen",
+    "guarantee": "30 Tage Geld-zurück-Garantie",
+    "shipping_notice": "Hinweis zum Expressversand",
+    "promo_placeholder": "Gutscheincode eingeben",
+    "items_one": "{{count}} Artikel im Warenkorb",
+    "items_other": "{{count}} Artikel im Warenkorb"
+  }
+}

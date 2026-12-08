@@ -1,0 +1,11 @@
+{
+  "checkout": {
+    "title": "Bestellübersicht",
+    "greeting": "Willkommen zurück, {{userName}}! Summe: {{total}}.",
+    "postal_label": "Postleitzahl",
+    "cart_title": "Ihr Warenkorb",
+    "cta": "Zahlungspflichtig bestellen",
+    "items_one": "{{count}} Artikel im Warenkorb",
+    "items_other": "{{count}} Artikel im Warenkorb"
+  }
+}

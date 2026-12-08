@@ -1,0 +1,13 @@
+{
+  "name": "lost-in-translation-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "lost-in-translation",
+      "source": "./",
+      "description": "Audit i18n JSON/YAML bundles, fallbackLng chains, CLDR plurals, placeholders, ~40% pseudolocalization stretch, RTL CSS logical properties, and hardcoded TSX/HTML text."
+    }
+  ]
+}

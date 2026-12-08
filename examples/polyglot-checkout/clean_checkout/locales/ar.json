@@ -1,0 +1,18 @@
+{
+  "checkout": {
+    "title": "ملخص الطلب",
+    "greeting": "أهلاً بعودتك، {{name}}! الإجمالي هو {{total}}.",
+    "postal_label": "الرمز البريدي",
+    "cart_title": "سلة التسوق",
+    "cta": "اشترِ الآن",
+    "guarantee": "ضمان استرداد الأموال لمدة 30 يوماً",
+    "shipping_notice": "إشعار الشحن السريع",
+    "promo_placeholder": "أدخل رمز الخصم",
+    "items_zero": "لا توجد عناصر في الحقيبة",
+    "items_one": "عنصر واحد ({{count}}) في الحقيبة",
+    "items_two": "عنصران ({{count}}) في الحقيبة",
+    "items_few": "{{count}} عناصر في الحقيبة",
+    "items_many": "{{count}} عنصراً في الحقيبة",
+    "items_other": "{{count}} عنصر في الحقيبة"
+  }
+}

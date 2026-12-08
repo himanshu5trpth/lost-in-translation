@@ -1,0 +1,11 @@
+{
+  "locales": "examples/polyglot-checkout/locales",
+  "source": "examples/polyglot-checkout",
+  "base_lng": "en",
+  "fallback_lng": {
+    "en-GB": ["en"]
+  },
+  "fail_on_error": true,
+  "format": "terminal",
+  "verbose": true
+}

@@ -1,0 +1,107 @@
+$ localcheck --version
+Lost in Translation (localcheck) 0.1.0
+
+$ localcheck doctor
+Lost in Translation (localcheck v0.1.0) Doctor
+  Python               : 3.11.18 (Windows)
+  Zero-Dep Core        : OK (stdlib JSON/YAML, CLDR plurals, pseudolocalizer, RTL/TSX scanner)
+  i18next-cli Adapter  : Not installed (zero-dependency Python parser active)
+  Browser DOM Probe    : Browser probe available (headless Edge)
+  Demo Fixture         : C:\Users\himan\PycharmProjects\Here I make my Skills\lost-in-translation\lost-in-translation\examples\polyglot-checkout
+
+$ localcheck demo --verbose
+=== Lost in Translation (`localcheck` v0.1.0) — Border Inspection Desk ===
+Verdict     : [FAIL] BORDER LOCKDOWN (35/100)
+Inspector   : 16 border violation(s) and 2 warning(s). Do not ship this app to Berlin, Cairo, or Warsaw until the stamps turn green.
+Base Locale : en | Fallback Chain: {"en-GB": ["en"]}
+
+Locale Passport Matrix:
+  Locale   Status    Score  Trans  Fallback  Miss  Orph  Plac  Plur  RTL  Ovf  Stamp
+  -------  --------  -----  -----  --------  ----  ----  ----  ----  ---  ---  --------------------
+  ar       FAIL       10/100     7         0     0     0     0     1    6    0  DETAINED AT BORDER
+  de       FAIL       50/100     6         0     1     0     1     0    0    1  DETAINED AT BORDER
+  en       PASS      100/100     7         0     0     0     0     0    0    0  PASSPORT STAMPED
+  en-GB    PASS      100/100     2         5     0     0     0     0    0    0  PASSPORT STAMPED
+
+Inspection Findings (18):
+  [FAIL   ] PLR-01 [ar] (ar.json): Incomplete CLDR plural forms for 'checkout.items' in 'ar': missing _few, _many (required for 'ar': zero, one, two, few, many, other).
+            Evidence : Present: ['one', 'other', 'two', 'zero']
+            Fix Hint : Add checkout.items_few, checkout.items_many in ar.json.
+  [FAIL   ] LOC-03 [de] (de.json): Placeholder mismatch in 'de' for key 'checkout.greeting': expected ['{{name}}', '{{total}}'], got ['{{userName}}', '{{total}}'].
+            Evidence : en: 'Welcome back, {{name}}! Your total is {{total}}.' | de: 'Willkommen zurück, {{userName}}! Summe: {{total}}.'
+            Fix Hint : Restore exact interpolation variables ['{{name}}', '{{total}}'] in 'de'.
+  [FAIL   ] LOC-01 [de] (de.json): Missing translation key 'checkout.guarantee' in 'de'.
+            Evidence : Base (en) value: '30-day money-back guarantee'
+            Fix Hint : Add 'checkout.guarantee' to de.json translated from en.
+  [FAIL   ] RTL-01 [ar] (polyglot-checkout): No explicit RTL direction handling (`dir="rtl"`, `[dir="rtl"]`, or `:dir(rtl)`) found in CSS/TSX/HTML source files.
+            Evidence : Scanned 3 source file(s); RTL locales present: True
+            Fix Hint : Add `dir={isRtl ? 'rtl' : 'ltr'}` on the root container and `[dir='rtl']` CSS rules.
+  [FAIL   ] RTL-02 [ar] (styles.css:4): Physical CSS directional trap 'margin-left:' breaks RTL mirroring.
+            Evidence : margin-left: 16px;
+            Fix Hint : Replace 'margin-left:' with CSS logical property 'margin-inline-start:'.
+  [FAIL   ] RTL-02 [ar] (styles.css:5): Physical CSS directional trap 'border-left:' breaks RTL mirroring.
+            Evidence : border-left: 4px solid #5576cc;
+            Fix Hint : Replace 'border-left:' with CSS logical property 'border-inline-start:'.
+  [FAIL   ] RTL-02 [ar] (styles.css:6): Physical CSS directional trap 'text-align: left' breaks RTL mirroring.
+            Evidence : text-align: left;
+            Fix Hint : Replace 'text-align: left' with CSS logical property 'text-align: start'.
+  [FAIL   ] RTL-02 [ar] (styles.css:13): Physical CSS directional trap 'padding-left:' breaks RTL mirroring.
+            Evidence : padding-left: 12px;
+            Fix Hint : Replace 'padding-left:' with CSS logical property 'padding-inline-start:'.
+  [FAIL   ] RTL-02 [ar] (styles.css:14): Physical CSS directional trap 'padding-right:' breaks RTL mirroring.
+            Evidence : padding-right: 12px;
+            Fix Hint : Replace 'padding-right:' with CSS logical property 'padding-inline-end:'.
+  [FAIL   ] SRC-01 [source] (CheckoutCard.tsx:17): Hardcoded visible text 'Express Shipping Notice' in CheckoutCard.tsx:17.
+            Evidence : <div className="checkout-banner">Express Shipping Notice</div>
+            Fix Hint : Wrap in translation call: {t('checkoutcard.express_shipping_notice')}.
+  [FAIL   ] SRC-01 [source] (CheckoutCard.tsx:21): Hardcoded placeholder string 'Enter promo code' in CheckoutCard.tsx:21.
+            Evidence : <input id="postal" placeholder="Enter promo code" />
+            Fix Hint : Replace placeholder="Enter promo code" with placeholder={t('checkoutcard.enter_promo_code')}.
+  [FAIL   ] SRC-01 [source] (preview.html:5): Hardcoded visible text 'Polyglot Checkout Preview' in preview.html:5.
+            Evidence : <title>Polyglot Checkout Preview</title>
+            Fix Hint : Wrap in translation call: {t('preview.polyglot_checkout_preview')}.
+  [FAIL   ] SRC-01 [source] (preview.html:10): Hardcoded visible text 'Order Summary' in preview.html:10.
+            Evidence : <h2>Order Summary</h2>
+            Fix Hint : Wrap in translation call: {t('preview.order_summary')}.
+  [FAIL   ] SRC-01 [source] (preview.html:11): Hardcoded visible text 'Welcome back, Ada! Your total is $49.00.' in preview.html:11.
+            Evidence : <p>Welcome back, Ada! Your total is $49.00.</p>
+            Fix Hint : Wrap in translation call: {t('preview.welcome_back_ada_your_total')}.
+  [FAIL   ] SRC-01 [source] (preview.html:12): Hardcoded visible text 'Zahlungspflichtig bestellen' in preview.html:12.
+            Evidence : <button class="checkout-cta" type="button">Zahlungspflichtig bestellen</button>
+            Fix Hint : Wrap in translation call: {t('preview.zahlungspflichtig_bestellen')}.
+  [FAIL   ] OVF-01 [de] (styles.css): Container '.checkout-cta' (110px, overflow/nowrap) clips 'de' key 'checkout.cta' (est. 212px > 86px inner width).
+            Evidence : Value: 'Zahlungspflichtig bestellen' (27 chars)
+            Fix Hint : Replace fixed `width` with `min-width` + `width: fit-content` or allow wrapping (`white-space: normal`).
+  [WARNING] OVF-02 [pseudo-XL] (styles.css): Pseudolocalized 'checkout.cta' overflows '.checkout-cta' (est. 133px > 86px inner width).
+            Evidence : pseudo-XL: '[!!! Ɓüý Ńöŵ !!!]'
+            Fix Hint : Use flexible inline sizing (`min-width`, `padding-inline`, `overflow-wrap: anywhere`).
+  [WARNING] OVF-02 [pseudo-XL] (styles.css): Container '.checkout-cta' (110px) clips stretched text (est. 298px > 86px).
+            Evidence : pseudo-XL: '[!!! Žääĥĺüńğşþƒĺïçĥţïğ ƀëşţëĺĺëń !!!]'
+            Fix Hint : Avoid fixed `width` with `overflow: hidden` on text containers.
+
+Pseudolocalization Stretch Preview (~40% expansion, placeholders preserved):
+  checkout.title:
+    en        : Order Summary
+    pseudo-XL : [!!! Öŕđëŕ Şüɱɱäŕý !!!] (+77%)
+  checkout.greeting:
+    en        : Welcome back, {{name}}! Your total is {{total}}.
+    pseudo-XL : [!!! Ŵëëĺçööɱëë ƀääçķ, {{name}}! Ýööüüŕ ţööţääĺ ïïş {{total}}. !!!] (+40%)
+  checkout.postal_label:
+    en        : ZIP Code
+    pseudo-XL : [!!! ŽÏÞ Çöđë !!!] (+125%)
+  checkout.cart_title:
+    en        : Your Cart
+    pseudo-XL : [!!! Ýöüŕ Çäŕţ !!!] (+111%)
+  checkout.cta:
+    en        : Buy Now
+    pseudo-XL : [!!! Ɓüý Ńöŵ !!!] (+143%)
+
+Safe Repair Patches (5):
+  * Add 2 missing key/plural stub(s) to ar.json (HUMAN_REVIEW_REQUIRED) [HUMAN_REVIEW_REQUIRED]
+  * Add 1 missing key/plural stub(s) to de.json (HUMAN_REVIEW_REQUIRED) [HUMAN_REVIEW_REQUIRED]
+  * Sync placeholder tokens for 'checkout.greeting' in de (HUMAN_REVIEW_REQUIRED) [HUMAN_REVIEW_REQUIRED]
+  * Convert physical CSS properties to logical properties in styles.css [SAFE_AUTO_DIFF]
+  * Extract 6 hardcoded string(s) into en keys and t(...) calls (HUMAN_REVIEW_REQUIRED) [HUMAN_REVIEW_REQUIRED]
+
+$ localcheck demo --format html --output assets/passport-matrix.html
+Wrote output to passport-matrix.html

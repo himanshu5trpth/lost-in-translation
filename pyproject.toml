@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lost-in-translation"
+version = "0.1.0"
+description = "Audit i18n locale bundles (JSON/YAML), CLDR plural forms, interpolation placeholders, ~40% pseudolocalization stretch, RTL CSS logical properties, bidi isolation, and hardcoded TSX/JSX/HTML text."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["i18n", "localization", "cldr", "rtl", "pseudolocalization", "ai-agent-skill"]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.40"]
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/lost-in-translation"
+Repository = "https://github.com/himanshu5trpth/lost-in-translation"
+
+[project.scripts]
+localcheck = "localcheck:main"
+
+[tool.setuptools]
+package-dir = { "" = "lost-in-translation/scripts" }
+py-modules = ["localcheck"]
+packages = ["engine"]

@@ -1,0 +1,14 @@
+{
+  "checkout": {
+    "title": "Order Summary",
+    "greeting": "Welcome back, {{name}}! Your total is {{total}}.",
+    "postal_label": "ZIP Code",
+    "cart_title": "Your Cart",
+    "cta": "Buy Now",
+    "guarantee": "30-day money-back guarantee",
+    "shipping_notice": "Express Shipping Notice",
+    "promo_placeholder": "Enter promo code",
+    "items_one": "{{count}} item in bag",
+    "items_other": "{{count}} items in bag"
+  }
+}

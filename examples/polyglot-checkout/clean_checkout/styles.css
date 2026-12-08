@@ -1,0 +1,23 @@
+[dir="rtl"] {
+  direction: rtl;
+  text-align: start;
+}
+
+.checkout-card {
+  max-width: 420px;
+  padding: 20px;
+  margin-inline-start: 16px;
+  border-inline-start: 4px solid #5576cc;
+  text-align: start;
+  background: #ffffff;
+}
+
+.checkout-cta {
+  display: inline-block;
+  min-width: 110px;
+  width: fit-content;
+  padding-inline: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}

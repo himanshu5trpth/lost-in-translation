@@ -1,0 +1,19 @@
+{
+  "name": "lost-in-translation",
+  "version": "0.1.0",
+  "description": "Audit i18n JSON/YAML bundles, fallbackLng chains, CLDR plurals, placeholders, ~40% pseudolocalization stretch, RTL CSS logical properties, and hardcoded TSX/HTML text.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/lost-in-translation",
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-skill",
+    "i18n",
+    "localization",
+    "cldr",
+    "rtl",
+    "pseudolocalization",
+    "localcheck"
+  ]
+}
