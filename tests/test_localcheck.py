@@ -93,6 +93,44 @@ class LocalcheckTests(unittest.TestCase):
             self.assertEqual(c_map["pl"].status, FAIL)
             self.assertTrue(any(f.rule_id == "PLR-01" and f.locale == "pl" and "_few" in f.message for f in pl_findings))
 
+    def test_icu_select_and_ordinal_requirements(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            loc_dir = Path(td)
+            messages = {
+                "select_ok": "{gender, select, female {She} male {He} other {They}}",
+                "select_bad": "{gender, select, female {She} male {He}}",
+                "ordinal_ok": "{pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+                "ordinal_bad": "{pos, selectordinal, one {#st} other {#th}}",
+                "nested_bad": "{gender, select, other {{pos, selectordinal, other {#th}}}}",
+                "cardinal_ok": "{n, plural, one {One} other {Many}}",
+                "cardinal_bad": "{n, plural, =1 {One} other {Many}}",
+            }
+            (loc_dir / "en.json").write_text(json.dumps(messages), encoding="utf-8")
+            (loc_dir / "en-GB.json").write_text(json.dumps(messages), encoding="utf-8")
+            _, _, cards, findings = audit_locales(loc_dir, base_lng="en")
+            expected = {"select_bad", "ordinal_bad", "nested_bad", "cardinal_bad"}
+            for locale in ("en", "en-GB"):
+                issues = [f for f in findings if f.locale == locale and f.rule_id == "PLR-02"]
+                self.assertEqual({f.key for f in issues}, expected)
+                self.assertEqual(len(issues), len(expected))
+                self.assertEqual(next(c for c in cards if c.locale == locale).plural_issues, 4)
+                ordinal = next(f for f in issues if f.key == "ordinal_bad")
+                self.assertIn("few, two", ordinal.message)
+            _, _, cards, findings = audit_locales(loc_dir, base_lng="en", check_plurals=False)
+            self.assertFalse(any(f.rule_id == "PLR-02" for f in findings))
+            self.assertTrue(all(c.plural_issues == 0 for c in cards))
+
+    def test_icu_ordinal_categories_are_language_specific(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            loc_dir = Path(td)
+            en = {"position": "{pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"}
+            ja = {"position": "{pos, selectordinal, other {#}}"}
+            (loc_dir / "en.json").write_text(json.dumps(en), encoding="utf-8")
+            (loc_dir / "ja.json").write_text(json.dumps(ja), encoding="utf-8")
+            _, _, cards, findings = audit_locales(loc_dir, base_lng="en")
+            self.assertEqual(next(c for c in cards if c.locale == "ja").plural_issues, 0)
+            self.assertFalse(any(f.rule_id == "PLR-02" for f in findings))
+
     def test_pseudolocalization_preserves_placeholders_and_expands(self) -> None:
         cta = pseudolocalize("Buy Now")
         self.assertEqual(cta, "[!!! Ɓüý Ńöŵ !!!]")
