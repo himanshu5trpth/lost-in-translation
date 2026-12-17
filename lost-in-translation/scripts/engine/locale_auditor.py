@@ -53,6 +53,25 @@ CLDR_CARDINAL_CATEGORIES: dict[str, tuple[str, ...]] = {
     "zh": ("other",),
 }
 
+# CLDR ordinal categories (CLDR 49, common/supplemental/ordinals.xml).
+# Unknown languages still require the mandatory other fallback.
+CLDR_ORDINAL_CATEGORIES: dict[str, tuple[str, ...]] = {
+    "bg": ("one", "two", "few", "other"),
+    "bn": ("one", "two", "few", "many", "other"),
+    "ca": ("one", "two", "few", "other"),
+    "en": ("one", "two", "few", "other"),
+    "es": ("one", "other"),
+    "fr": ("one", "other"),
+    "hi": ("one", "two", "few", "many", "other"),
+    "hu": ("one", "other"),
+    "it": ("many", "other"),
+    "ms": ("one", "other"),
+    "ro": ("one", "other"),
+    "sv": ("one", "other"),
+    "uk": ("few", "other"),
+    "vi": ("one", "other"),
+}
+
 PLURAL_SUFFIXES = ("zero", "one", "two", "few", "many", "other")
 PLURAL_SUFFIX_RE = re.compile(r"^(?P<stem>.+)_(?P<cat>zero|one|two|few|many|other)$")
 I18NEXT_VAR_RE = re.compile(r"\{\{\s*([a-zA-Z0-9_.-]+)(?:\s*,[^}]+)?\s*\}\}")
@@ -359,36 +378,52 @@ def _strip_icu_bodies(text: str) -> str:
     return "".join(out)
 
 
-def extract_icu_plural_categories(text: str) -> list[tuple[str, set[str]]]:
-    """Return `[(var_name, {categories...})]` for any ICU plural blocks in `text`."""
-    results: list[tuple[str, set[str]]] = []
-    i = 0
-    n = len(text)
-    while i < n:
-        m = ICU_OPEN_RE.match(text, i)
-        if m and m.group(2) == "plural":
-            var_name = m.group(1)
-            body_start = m.end()
-            depth = 1
-            j = body_start
-            cats: set[str] = set()
-            while j < n and depth > 0:
-                if depth == 1:
-                    cat_m = re.match(r"\s*(=\d+|zero|one|two|few|many|other)\s*\{", text[j:])
-                    if cat_m:
-                        cats.add(cat_m.group(1))
-                        j += cat_m.end() - 1
-                        continue
-                if text[j] == "{":
-                    depth += 1
-                elif text[j] == "}":
-                    depth -= 1
-                j += 1
-            results.append((var_name, cats))
-            i = j
-        else:
-            i += 1
+def extract_icu_branches(text: str) -> list[tuple[str, str, set[str]]]:
+    """Return each ICU variable, block kind and its direct branch selectors."""
+    results: list[tuple[str, str, set[str]]] = []
+    for m in ICU_OPEN_RE.finditer(text):
+        var_name, kind = m.groups()
+        depth = 1
+        j = m.end()
+        cats: set[str] = set()
+        selector = (
+            r"\s*([^\s{},]+)\s*\{" if kind == "select"
+            else r"\s*(=\d+|zero|one|two|few|many|other)\s*\{"
+        )
+        while j < len(text) and depth > 0:
+            if depth == 1:
+                cat_m = re.match(selector, text[j:])
+                if cat_m:
+                    cats.add(cat_m.group(1))
+                    j += cat_m.end() - 1
+                    continue
+            if text[j] == "{":
+                depth += 1
+            elif text[j] == "}":
+                depth -= 1
+            j += 1
+        results.append((var_name, kind, cats))
     return results
+
+
+def extract_icu_plural_categories(text: str) -> list[tuple[str, set[str]]]:
+    """Keep the existing cardinal-only extractor API."""
+    return [(var, cats) for var, kind, cats in extract_icu_branches(text) if kind == "plural"]
+
+
+def _missing_icu_branches(text: str, locale: str) -> list[tuple[str, str, list[str]]]:
+    missing = []
+    for var, kind, cats in extract_icu_branches(text):
+        if kind == "select":
+            required = {"other"}
+        elif kind == "selectordinal":
+            required = set(CLDR_ORDINAL_CATEGORIES.get(primary_lang(locale), ("other",)))
+        else:
+            required = set(cldr_categories_for(locale))
+        absent = sorted(required - cats)
+        if absent:
+            missing.append((var, kind, absent))
+    return missing
 
 
 def _split_plural_keys(flat: dict[str, str]) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
@@ -464,10 +499,8 @@ def audit_locales(
             sc.translated_keys = total_base_units
             # Still validate ICU plurals inside base locale if check_plurals is enabled
             if check_plurals:
-                req = set(cldr_categories_for(loc))
                 for k, val in loc_flat.items():
-                    for var_name, cats in extract_icu_plural_categories(val):
-                        missing_icu = sorted(req - {c for c in cats if c in PLURAL_SUFFIXES})
+                    for var_name, kind, missing_icu in _missing_icu_branches(val, loc):
                         if missing_icu:
                             sc.plural_issues += 1
                             findings.append(
@@ -478,9 +511,9 @@ def audit_locales(
                                     locale=loc,
                                     file_path=str(loc_path),
                                     key=k,
-                                    message=f"ICU plural '{var_name}' in '{k}' is missing CLDR forms for '{loc}': {', '.join(missing_icu)}",
+                                    message=f"ICU {kind} '{var_name}' in '{k}' is missing CLDR forms for '{loc}': {', '.join(missing_icu)}",
                                     evidence=val,
-                                    fix_hint=f"Add ICU plural branches for: {', '.join(missing_icu)}",
+                                    fix_hint=f"Add ICU {kind} branches for: {', '.join(missing_icu)}",
                                 )
                             )
             sc.stamp, sc.quip = _stamp_for_scorecard(sc)
@@ -685,10 +718,8 @@ def audit_locales(
 
         # ICU plural blocks in normal strings
         if check_plurals:
-            req_set = set(req_cats)
             for k, val in loc_normals.items():
-                for var_name, cats in extract_icu_plural_categories(val):
-                    missing_icu = sorted(req_set - {c for c in cats if c in PLURAL_SUFFIXES})
+                for var_name, kind, missing_icu in _missing_icu_branches(val, loc):
                     if missing_icu:
                         sc.plural_issues += 1
                         findings.append(
@@ -700,7 +731,7 @@ def audit_locales(
                                 file_path=str(loc_path),
                                 key=k,
                                 message=(
-                                    f"ICU plural '{var_name}' in '{k}' ({loc}) missing CLDR categories: "
+                                    f"ICU {kind} '{var_name}' in '{k}' ({loc}) missing CLDR categories: "
                                     f"{', '.join(missing_icu)}."
                                 ),
                                 evidence=val,
