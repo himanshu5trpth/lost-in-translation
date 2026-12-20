@@ -71,6 +71,29 @@ class LocalcheckTests(unittest.TestCase):
             self.assertTrue(any(f.rule_id == "LOC-03" and f.key == "auth.welcome" for f in findings))
             self.assertEqual(extract_placeholders("Hi {{a}} {b} %s"), ["{{a}}", "{b}", "%arg1"])
 
+    def test_icu_select_and_ordinal_branches(self) -> None:
+        messages = {
+            "select": "{gender, select, female {Her} male {His}}",
+            "complete": "{gender, select, admin {Admin} other {Guest}}",
+            "ordinal": "{pos, selectordinal, one {#st} other {#th}}",
+            "suffix": "{pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+            "nested": "{role, select, admin {{n, plural, one {Item} other {Items}}}}",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for lang in ("en", "en-US", "ja"):
+                (root / f"{lang}.json").write_text(json.dumps(messages), encoding="utf-8")
+            _, _, _, findings = audit_locales(root, base_lng="en")
+        issues = {(f.locale, f.key): f.message for f in findings if f.rule_id == "PLR-02"}
+        self.assertIn("other", issues["en", "select"])
+        self.assertIn("few, two", issues["en", "ordinal"])
+        self.assertIn("other", issues["en-US", "select"])
+        self.assertIn("other", issues["en-US", "nested"])
+        self.assertIn("few, two", issues["en-US", "ordinal"])
+        self.assertNotIn(("en-US", "suffix"), issues)
+        self.assertNotIn(("en-US", "complete"), issues)
+        self.assertNotIn(("ja", "ordinal"), issues)
+
     def test_arabic_and_japanese_cldr_plurals(self) -> None:
         _, _, scorecards, findings = audit_locales(DEMO_DIR / "locales", base_lng="en")
         by_loc = {s.locale: s for s in scorecards}
